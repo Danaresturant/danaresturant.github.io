@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مطعم دانا - قائمة الطعام</title>
+  <style>
+    :root {
+      --primary: #0284c7;
+      --primary-dark: #0369a1;
+      --accent: #f59e0b;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --whatsapp: #16a34a;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 95px; }
+    header {
+      background: linear-gradient(135deg, #0f172a, #1e3a8a);
+      color: #fff;
+      padding: 20px 16px;
+      text-align: center;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.18);
+    }
+    header h1 { margin: 0; font-size: 1.55rem; color: #38bdf8; }
+    header p { margin: 4px 0 0; font-size: 0.85rem; color: #e2e8f0; }
+    .admin-trigger {
+      position: absolute;
+      left: 14px;
+      top: 18px;
+      background: rgba(255,255,255,0.12);
+      border: none;
+      color: #e2e8f0;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .categories {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 12px 16px;
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 76px;
+      z-index: 15;
+    }
+    .cat-btn {
+      border: 1px solid var(--border);
+      background: #f1f5f9;
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 20px;
+      white-space: nowrap;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .cat-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .container { max-width: 680px; margin: 0 auto; padding: 14px; }
+    .section-title {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin: 16px 0 10px;
+      padding-right: 8px;
+      border-right: 4px solid var(--accent);
+    }
+    .menu-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .item-info h3 { margin: 0 0 4px; font-size: 1.02rem; }
+    .item-info p { margin: 0 0 6px; font-size: 0.82rem; color: var(--muted); }
+    .price { font-weight: 700; color: var(--primary-dark); font-size: 0.95rem; }
+    .qty-controls { display: flex; align-items: center; gap: 8px; }
+    .qty-btn {
+      width: 32px; height: 32px;
+      border-radius: 8px;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      font-size: 1.1rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .qty-btn.minus { background: #e2e8f0; color: var(--text); }
+    .qty-val { font-weight: 700; min-width: 20px; text-align: center; }
+
+    .cart-bar {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: #0f172a;
+      color: #fff;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 30;
+      box-shadow: 0 -2px 12px rgba(0,0,0,0.2);
+    }
+    .cart-bar button {
+      background: var(--whatsapp);
+      color: #fff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.6);
+      z-index: 50;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal.open { display: flex; }
+    .modal-box {
+      background: #fff;
+      width: 100%;
+      max-width: 480px;
+      max-height: 90vh;
+      overflow-y: auto;
+      border-radius: 16px;
+      padding: 18px;
+    }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 12px; }
+    .close-btn { background: none; border: none; font-size: 1.4rem; cursor: pointer; }
+    input, select {
+      width: 100%;
+      padding: 10px;
+      margin: 6px 0 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+    .btn-full {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+    .btn-wa { background: var(--whatsapp); color: #fff; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-danger { background: #ef4444; color: #fff; padding: 5px 10px; border: none; border-radius: 6px; font-size: 0.8rem; cursor: pointer; }
+    .admin-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+
+<header>
+  <button class="admin-trigger" onclick="openAdmin()">⚙️ الإدارة</button>
+  <h1>مطعم دانا</h1>
+  <p>مأكولات بحرية طازجة ومشاوي • اطلب مباشرة عبر واتساب</p>
+</header>
+
+<div class="categories" id="categoryTabs"></div>
+<div class="container" id="menuContainer"></div>
+
+<div class="cart-bar" id="cartBar" style="display:none;">
+  <div>
+    <div style="font-size:0.8rem; color:#94a3b8;">المجموع الإجمالي</div>
+    <div style="font-weight:800; font-size:1.1rem;" id="totalPrice">0 ل.س</div>
+  </div>
+  <button onclick="openCheckout()">مراجعة الطلب (<span id="totalCount">0</span>)</button>
+</div>
+
+<!-- نافذة إتمام الطلب -->
+<div class="modal" id="checkoutModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3 style="margin:0;">فاتورة الطلب</h3>
+      <button class="close-btn" onclick="closeModal('checkoutModal')">×</button>
+    </div>
+    <div id="cartSummary" style="margin-bottom:12px;"></div>
+    <label>نوع الطلب:</label>
+    <select id="orderType" onchange="toggleAddressField()">
+      <option value="طاولة داخل المطعم">طاولة داخل المطعم</option>
+      <option value="توصيل خارجي (دليفري)">توصيل خارجي (دليفري)</option>
+      <option value="استلام من المطعم (سفري)">استلام من المطعم (سفري)</option>
+    </select>
+    <div id="tableField">
+      <label>رقم الطاولة:</label>
+      <input type="text" id="tableNum" placeholder="مثال: طاولة 5" />
+    </div>
+    <div id="addressField" style="display:none;">
+      <label>الاسم والعنوان بالتفصيل:</label>
+      <input type="text" id="customerAddress" placeholder="الاسم - الحي - أقرب نقطة دالة" />
+    </div>
+    <label>ملاحظات إضافية (اختياري):</label>
+    <input type="text" id="orderNotes" placeholder="مشوي، مقلي، بدون حار..." />
+    <button class="btn-full btn-wa" onclick="sendWhatsApp()">📲 إرسال الفاتورة إلى واتساب المطعم</button>
+  </div>
+</div>
+
+<!-- نافذة لوحة التحكم -->
+<div class="modal" id="adminModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3 style="margin:0;">لوحة تحكم مطعم دانا</h3>
+      <button class="close-btn" onclick="closeModal('adminModal')">×</button>
+    </div>
+    <h4 style="margin:6px 0;">إضافة صنف أو قسم جديد</h4>
+    <input type="text" id="newCat" list="existingCats" placeholder="اختر قسماً أو اكتب اسم قسم جديد" />
+    <datalist id="existingCats"></datalist>
+    <input type="text" id="newName" placeholder="اسم الوجبة" />
+    <input type="text" id="newDesc" placeholder="وصف مختصر (اختياري)" />
+    <input type="number" id="newPrice" placeholder="السعر بالليرة السورية (مثال: 75000)" />
+    <button class="btn-full btn-primary" onclick="addNewItem()">+ إضافة الصنف للقائمة</button>
+
+    <hr style="margin:16px 0; border:0; border-top:1px solid var(--border);" />
+    <h4 style="margin:6px 0;">الأصناف الحالية (تعديل السعر أو حذف)</h4>
+    <div id="adminItemsList"></div>
+
+    <hr style="margin:16px 0; border:0; border-top:1px solid var(--border);" />
+    <p style="font-size:0.8rem; color:var(--muted);">بعد التعديل، انسخ هذا الكود لتحديث ملف GitHub فيظهر للجميع:</p>
+    <button class="btn-full" style="background:#1e293b; color:#fff;" onclick="exportMenuData()">📋 نسخ بيانات القائمة المحدّثة</button>
+  </div>
+</div>
+
+<script>
+  const WHATSAPP_NUMBER = "963932883951";
+  const ADMIN_PASS = "1234";
+
+  const DEFAULT_MENU = [
+    { id: 1, cat: "سمك بأنواعه", name: "سمك دنيس مشوي", desc: "يُقدم مع صلصة الطرطور والليمون والبطاطا", price: 120000 },
+    { id: 2, cat: "سمك بأنواعه", name: "سمك قجاج مقلي", desc: "مقرمش مع تتبيلة خاصة وصوص حار", price: 110000 },
+    { id: 3, cat: "سمك بأنواعه", name: "فيليه سمك هامور", desc: "مشوي بالزبدة والثوم والأعشاب", price: 135000 },
+
+    { id: 4, cat: "القريدس بأنواعه", name: "قريدس جامبو مشوي", desc: "متبل بالثوم والكزبرة والليمون", price: 150000 },
+    { id: 5, cat: "القريدس بأنواعه", name: "قريدس مقلي بانية", desc: "مقرمش مع صلصة التارتار", price: 130000 },
+    { id: 6, cat: "القريدس بأنواعه", name: "طاجن قريدس بالكريمة", desc: "مطبوخ بالفرن مع الجبنة والفطر", price: 145000 },
+
+    { id: 7, cat: "ثمار البحر", name: "كاليماري (حبار) مقلي", desc: "حلقات كاليماري طرية ومقرمشة", price: 95000 },
+    { id: 8, cat: "ثمار البحر", name: "سلطعون (كابوريا) مشوي", desc: "متبل على الطريقة البحرية الخاصة", price: 140000 },
+    { id: 9, cat: "ثمار البحر", name: "طاجن ثمار البحر المشكل", desc: "قريدس، كاليماري، وبلح البحر بالصلصة الحمراء", price: 165000 },
+
+    { id: 10, cat: "مشاوي", name: "كباب حلبي (وجبة)", desc: "لحم غنم مشوي على الفحم مع خضار مشوية", price: 75000 },
+    { id: 11, cat: "مشاوي", name: "شيش طاووق (وجبة)", desc: "قطع دجاج متبلة مشوية مع ثوم وبطاطا", price: 65000 },
+    { id: 12, cat: "مشاوي", name: "مشاوي مشكلة (نفر)", desc: "تشكيلة كباب، شقف، وشيش طاووق", price: 90000 },
+
+    { id: 13, cat: "سلطات", name: "سلطة فتوش", desc: "خضار طازجة مع خبز محمص ودبس رمان", price: 20000 },
+    { id: 14, cat: "سلطات", name: "سلطة جرجير بالرمان", desc: "جرجير طازج مع بصل سماق ودبس رمان", price: 18000 },
+    { id: 15, cat: "سلطات", name: "سلطة سيزر", desc: "خس، صوص سيزر الخاص، وجبنة بارميزان", price: 25000 },
+
+    { id: 16, cat: "مقبلات", name: "صحن بطاطا مقلية", desc: "بطاطا مقرمشة تقدم ساخنة", price: 15000 },
+    { id: 17, cat: "مقبلات", name: "حمص بالطحينة", desc: "مع زيت الزيتون البلدي", price: 15000 },
+    { id: 18, cat: "مقبلات", name: "متبل باذنجان", desc: "باذنجان مشوي مع طحينة وثوم", price: 15000 },
+
+    { id: 19, cat: "مشروبات", name: "ليموناضة بالنعناع", desc: "عصير ليمون طازج مثلج", price: 12000 },
+    { id: 20, cat: "مشروبات", name: "عيران طازج", desc: "كوب بارد", price: 8000 },
+    { id: 21, cat: "مشروبات", name: "مشروبات غازية", desc: "كولا / سفن أب / ميرندا", price: 10000 }
+  ];
+
+  let menuItems = JSON.parse(localStorage.getItem("dana_menu_v3")) || DEFAULT_MENU;
+  let cart = {};
+  let activeCat = "الكل";
+
+  function formatPrice(num) {
+    return Number(num).toLocaleString("en-US") + " ل.س";
+  }
+
+  function renderCategories() {
+    const cats = ["الكل", ...new Set(menuItems.map(i => i.cat))];
+    const tabs = document.getElementById("categoryTabs");
+    tabs.innerHTML = cats.map(c =>
+      `<button class="cat-btn ${c === activeCat ? 'active' : ''}" onclick="setCat('${c}')">${c}</button>`
+    ).join("");
+
+    const datalist = document.getElementById("existingCats");
+    datalist.innerHTML = [...new Set(menuItems.map(i => i.cat))]
+      .map(c => `<option value="${c}">`).join("");
+  }
+
+  function setCat(c) {
+    activeCat = c;
+    renderCategories();
+    renderMenu();
+  }
+
+  function renderMenu() {
+    const container = document.getElementById("menuContainer");
+    const catsToShow = activeCat === "الكل" ? [...new Set(menuItems.map(i => i.cat))] : [activeCat];
+
+    container.innerHTML = catsToShow.map(cat => {
+      const items = menuItems.filter(i => i.cat === cat);
+      if (!items.length) return "";
+      const itemsHtml = items.map(item => {
+        const qty = cart[item.id] || 0;
+        return `
+          <div class="menu-item">
+            <div class="item-info">
+              <h3>${item.name}</h3>
+              ${item.desc ? `<p>${item.desc}</p>` : ""}
+              <div class="price">${formatPrice(item.price)}</div>
+            </div>
+            <div class="qty-controls">
+              ${qty > 0 ? `<button class="qty-btn minus" onclick="updateQty(${item.id}, -1)">-</button>
+              <span class="qty-val">${qty}</span>` : ""}
+              <button class="qty-btn" onclick="updateQty(${item.id}, 1)">+</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+      return `<div class="section-title">${cat}</div>` + itemsHtml;
+    }).join("");
+  }
+
+  function updateQty(id, delta) {
+    cart[id] = (cart[id] || 0) + delta;
+    if (cart[id] <= 0) delete cart[id];
+    renderMenu();
+    updateCartBar();
+  }
+
+  function updateCartBar() {
+    let total = 0, count = 0;
+    for (const id in cart) {
+      const item = menuItems.find(i => i.id == id);
+      if (item) {
+        total += item.price * cart[id];
+        count += cart[id];
+      }
+    }
+    const bar = document.getElementById("cartBar");
+    if (count > 0) {
+      bar.style.display = "flex";
+      document.getElementById("totalPrice").innerText = formatPrice(total);
+      document.getElementById("totalCount").innerText = count;
+    } else {
+      bar.style.display = "none";
+    }
+  }
+
+  function openCheckout() {
+    let html = "";
+    let total = 0;
+    for (const id in cart) {
+      const item = menuItems.find(i => i.id == id);
+      if (item) {
+        const sub = item.price * cart[id];
+        total += sub;
+        html += `<div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+          <span>${item.name} × ${cart[id]}</span>
+          <strong>${formatPrice(sub)}</strong>
+        </div>`;
+      }
+    }
+    html += `<div style="border-top:1px solid #e2e8f0; padding-top:8px; display:flex; justify-content:space-between; font-size:1.05rem;">
+      <strong>الإجمالي:</strong><strong>${formatPrice(total)}</strong>
+    </div>`;
+    document.getElementById("cartSummary").innerHTML = html;
+    document.getElementById("checkoutModal").classList.add("open");
+  }
+
+  function toggleAddressField() {
+    const type = document.getElementById("orderType").value;
+    document.getElementById("tableField").style.display = type === "طاولة داخل المطعم" ? "block" : "none";
+    document.getElementById("addressField").style.display = type === "توصيل خارجي (دليفري)" ? "block" : "none";
+  }
+
+  function sendWhatsApp() {
+    const type = document.getElementById("orderType").value;
+    const table = document.getElementById("tableNum").value.trim();
+    const address = document.getElementById("customerAddress").value.trim();
+    const notes = document.getElementById("orderNotes").value.trim();
+
+    let msg = `*طلب جديد - مطعم دانا* 🐟🍽️\n`;
+    msg += `*نوع الطلب:* ${type}\n`;
+    if (type === "طاولة داخل المطعم" && table) msg += `*رقم الطاولة:* ${table}\n`;
+    if (type === "توصيل خارجي (دليفري)" && address) msg += `*العنوان:* ${address}\n`;
+    msg += `--------------------------\n`;
+
+    let total = 0;
+    for (const id in cart) {
+      const item = menuItems.find(i => i.id == id);
+      if (item) {
+        const sub = item.price * cart[id];
+        total += sub;
+        msg += `• ${item.name} (${cart[id]}) = ${formatPrice(sub)}\n`;
+      }
+    }
+    msg += `--------------------------\n`;
+    msg += `*المجموع الإجمالي: ${formatPrice(total)}*\n`;
+    if (notes) msg += `*ملاحظات:* ${notes}\n`;
+
+    const url = `https://wa.me{WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
+    window.open(url, "_blank");
+  }
+
+  function openAdmin() {
+    const pass = prompt("أدخل رمز الإدارة (الافتراضي 1234):");
+    if (pass === ADMIN_PASS) {
+      renderAdminList();
+      document.getElementById("adminModal").classList.add("open");
+    } else if (pass !== null) {
+      alert("الرمز غير صحيح");
+    }
+  }
+
+  function renderAdminList() {
+    const list = document.getElementById("adminItemsList");
+    list.innerHTML = menuItems.map(item => `
+      <div class="admin-row">
+        <div>
+          <strong>${item.name}</strong> <span style="color:#64748b;">(${item.cat})</span><br/>
+          <small>${formatPrice(item.price)}</small>
+        </div>
+        <div style="display:flex; gap:5px;">
+          <button class="btn-danger" style="background:#0284c7;" onclick="editPrice(${item.id})">السعر</button>
+          <button class="btn-danger" onclick="deleteItem(${item.id})">حذف</button>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  function addNewItem() {
+    const cat = document.getElementById("newCat").value.trim();
+    const name = document.getElementById("newName").value.trim();
+    const desc = document.getElementById("newDesc").value.trim();
+    const price = Number(document.getElementById("newPrice").value);
+    if (!cat || !name || !price) return alert("يرجى إدخال القسم والاسم والسعر");
+    menuItems.push({ id: Date.now(), cat, name, desc, price });
+    saveMenu();
+    document.getElementById("newName").value = "";
+    document.getElementById("newDesc").value = "";
+    document.getElementById("newPrice").value = "";
+  }
+
+  function editPrice(id) {
+    const item = menuItems.find(i => i.id === id);
+    const newP = prompt(`أدخل السعر الجديد لـ (${item.name}):`, item.price);
+    if (newP && !isNaN(newP)) {
+      item.price = Number(newP);
+      saveMenu();
+    }
+  }
+
+  function deleteItem(id) {
+    if (confirm("هل أنت متأكد من حذف هذا الصنف؟")) {
+      menuItems = menuItems.filter(i => i.id !== id);
+      saveMenu();
+    }
+  }
+
+  function saveMenu() {
+    localStorage.setItem("dana_menu_v3", JSON.stringify(menuItems));
+    renderCategories();
+    renderMenu();
+    renderAdminList();
+  }
+
+  function exportMenuData() {
+    const code = "const DEFAULT_MENU = " + JSON.stringify(menuItems, null, 2) + ";";
+    navigator.clipboard.writeText(code).then(() => {
+      alert("تم نسخ بيانات القائمة المحدّثة! استبدل DEFAULT_MENU في ملف index.html على GitHub ليظهر التحديث للجميع.");
+    });
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).classList.remove("open");
+  }
+
+  renderCategories();
+  renderMenu();
+</script>
+</body>
+</html>
